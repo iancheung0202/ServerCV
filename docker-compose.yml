@@ -1,0 +1,17 @@
+services:
+  web:
+    build: .
+    command: python main.py
+    network_mode: host
+    restart: unless-stopped
+    volumes:
+      - .:/srv/ServerCV
+
+  bot:
+    build: .
+    command: python bot/bot.py
+    network_mode: host
+    restart: unless-stopped
+    volumes:
+      - .:/srv/ServerCV
+      - ../Fischl/shared:/srv/Fischl/shared:ro
