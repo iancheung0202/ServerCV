@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}, ServerCV{% endblock %}
+{% block body_class %}center{% endblock %}
+{% block content %}
+<form class="modal" method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <h1>{{ title }}</h1>
+  {% if error %}<p class="err" role="alert">{{ error }}</p>{% endif %}
+  {% if not end_only %}
+  <label class="cap" for="role_title">Role title</label>
+  <input id="role_title" name="role_title" value="{{ exp.role_title or '' }}" maxlength="{{ title_limit }}" required autofocus>
+  <span class="cap">Started</span>
+  <div class="two">
+    <select name="start_month" aria-label="Start month" required>{% for n, m in months %}<option value="{{ n }}"{% if exp.start_month|string == n|string %} selected{% endif %}>{{ m }}</option>{% endfor %}</select>
+    <select name="start_year" aria-label="Start year" required>{% for y in years %}<option{% if exp.start_year|string == y|string %} selected{% endif %}>{{ y }}</option>{% endfor %}</select>
+  </div>
+  {% endif %}
+  <span class="cap">Ended</span>
+  <div class="two">
+    <select name="end_month" aria-label="End month"><option value="">Still active</option>{% for n, m in months %}<option value="{{ n }}"{% if exp.end_month|string == n|string %} selected{% endif %}>{{ m }}</option>{% endfor %}</select>
+    <select name="end_year" aria-label="End year"><option value="">Still active</option>{% for y in years %}<option{% if exp.end_year|string == y|string %} selected{% endif %}>{{ y }}</option>{% endfor %}</select>
+  </div>
+  {% if not end_only %}
+  <label class="cap" for="description">What you do there</label>
+  <textarea id="description" name="description" rows="4" maxlength="{{ description_limit }}">{{ exp.description or '' }}</textarea>
+  <p class="hint">Up to {{ description_limit }} characters.</p>
+  {% endif %}
+  <footer><a href="{{ back }}">Cancel</a><button class="btn">Save</button></footer>
+</form>
+{% endblock %}

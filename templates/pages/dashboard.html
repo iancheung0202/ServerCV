@@ -1,0 +1,38 @@
+{% extends "client.html" %}
+{% from "components.html" import embed, post, confirm with context %}
+{% block title %}Your record, ServerCV{% endblock %}
+{% block side_title %}Your record{% endblock %}
+{% block side %}
+<div class="cap">My record</div>
+<a class="ch{% if tab == 'roles' %} on{% endif %}" href="/dashboard"><span class="h">#</span>my-roles</a>
+<a class="ch{% if tab == 'requests' %} on{% endif %}" href="/dashboard?tab=requests"><span class="h">#</span>my-requests{% if pending %}<em>{{ pending|length }}</em>{% endif %}</a>
+<div class="cap">Links</div>
+<a class="ch" href="/u/{{ me.slug }}"><span class="h">↗</span>Public profile</a>
+<a class="ch" href="/settings"><span class="h">⚙</span>Settings</a>
+<a class="ch" href="/premium"><span class="h">★</span>Premium</a>
+{% endblock %}
+{% block pane_title %}{{ "my-requests" if tab == "requests" else "my-roles" }}<span>{{ "Waiting for an admin of the server to answer" if tab == "requests" else "Approved roles shown on your public profile" }}</span>{% endblock %}
+{% block pane %}
+{% if tab == "requests" %}
+  {% for e in pending %}
+  <div class="msg">
+    {{ embed(e) }}
+    <div class="bt"><a class="btn sm gh" href="/edit_pending/{{ e.id }}">Edit</a>{{ confirm("/delete_pending/" ~ e.id, "Withdraw", "Withdraw this request?") }}<time data-ts="{{ e.requested_at }}"></time></div>
+  </div>
+  {% else %}<p class="empty">No requests waiting. Pick a server on the left to ask for an endorsement.</p>
+  {% endfor %}
+{% else %}
+  {% for e in roles %}
+  <div class="msg">
+    {{ embed(e) }}
+    <div class="bt">
+      {% if e.active %}<a class="btn sm gh" href="/end/{{ e.id }}">Set end date</a>{% endif %}
+      {% if premium %}{{ post("/unpin/" ~ e.id, "Unpin", "btn sm gh") if e.pinned else post("/pin/" ~ e.id, "Pin", "btn sm gh") }}{% endif %}
+      <a class="btn sm gh" href="/experience/{{ e.id }}">History</a>
+      {{ confirm("/delete/" ~ e.id, "Delete", "Remove this role from your record?") }}
+    </div>
+  </div>
+  {% else %}<p class="empty">Nothing on your record yet. Pick a server on the left where you are staff and ask for an endorsement.</p>
+  {% endfor %}
+{% endif %}
+{% endblock %}

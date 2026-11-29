@@ -1,0 +1,88 @@
+{# Shared pieces. Everything is autoescaped, never pass |safe. #}
+
+{% macro tile(url, name, colour, cls="av") -%}
+<span class="{{ cls }}" style="--bg:{{ colour }}"><span aria-hidden="true">{{ (name or "?")[:1]|upper }}</span>{% if url %}<img src="{{ url }}" alt="" loading="lazy" decoding="async">{% endif %}</span>
+{%- endmacro %}
+
+{% macro pill(label, colour, count=None) -%}
+<span class="pill" style="--c:{{ colour }}"><i></i>{{ label }}{% if count and count > 1 %} ×{{ count }}{% endif %}</span>
+{%- endmacro %}
+
+{% macro tabs(base, items, active) %}
+<nav class="tabs" aria-label="Sections">
+  {% for key, label, count in items %}
+  <a href="{{ base }}{% if not loop.first %}?tab={{ key }}{% endif %}"{% if key == active %} class="on" aria-current="page"{% endif %}>{{ label }}{% if count is not none %}<small>{{ count }}</small>{% endif %}</a>
+  {% endfor %}
+</nav>
+{% endmacro %}
+
+{% macro presence(e, show_history=True) %}
+<article class="act{% if not e.active %} past{% endif %}" style="--c:{{ e.colour }}">
+  <div class="cap"><span>{{ "Staffing a server" if e.active else "Staffed a server" }}</span>{% if e.pinned %}<span class="pin">Pinned</span>{% endif %}</div>
+  <a class="big" href="/s/{{ e.server_id }}" aria-label="{{ e.server_name }}">{{ tile(e.icon, e.server_name, e.tile, "ico") }}<i title="{{ e.rank_label }}"></i></a>
+  <div class="meta">
+    <h3>{{ e.role_title }}</h3>
+    <div class="sv">{{ e.server_name }}</div>
+    {% if e.active %}<div class="el">{{ e.tenure }} elapsed</div>
+    {% else %}<div class="el">{{ e.start_text }} to {{ e.end_text }}, {{ e.tenure }}</div>{% endif %}
+  </div>
+  {% if e.description %}<p>{{ e.description }}</p>{% endif %}
+  <div class="vf">
+    {% if e.approver %}{{ tile(e.approver.avatar, e.approver.name, e.approver.colour) }}<span>Verified by <a href="/u/{{ e.approver.slug }}">{{ e.approver.name }}</a></span>{% endif %}
+    {% if show_history %}<a class="hist" href="/experience/{{ e.id }}">History</a>{% endif %}
+  </div>
+</article>
+{% endmacro %}
+
+{% macro member(e) %}
+<a class="mr{% if not e.active %} off{% endif %}" href="/u/{{ e.person.slug }}" style="--c:{{ e.colour }}">
+  {{ tile(e.person.avatar, e.person.name, e.person.colour) }}
+  <span class="mw"><span class="n">{{ e.person.name }}</span><small>{{ e.role_title }}, {% if e.active %}since {{ e.start_text }}{% else %}{{ e.start_text }} to {{ e.end_text }}{% endif %}</small></span>
+  {% if e.description %}<span class="note">{{ e.description }}</span>{% else %}<span></span>{% endif %}
+  <span class="el">{{ e.tenure }}</span>
+</a>
+{% endmacro %}
+
+{% macro audit_list(entries, show_server=True) %}
+{% set marks = {"request": "?", "approve": "+", "edit": "✎", "end": "−", "remove": "×"} %}
+{% for a in entries %}
+<details class="e k-{{ a.kind }}">
+  <summary>
+    <span class="a" aria-hidden="true">{{ marks[a.kind] }}</span>
+    {{ tile(a.exp.icon, a.exp.server_name, a.exp.tile, "ico") }}
+    <span class="t"><b>{{ a.actor.name }}</b> {{ a.verb }}
+      {%- if a.kind == "approve" and not a.self %} <b>{{ a.owner.name }}</b> as{% endif %}
+      <b style="color:{{ a.exp.colour }}">{{ a.exp.role_title }}</b>{% if show_server %} at <b>{{ a.exp.server_name }}</b>{% endif %}
+      <small><time data-ts="{{ a.ts }}">{{ a.ts|utc }}</time></small></span>
+    {% if a.changes %}<span class="ch" aria-hidden="true">›</span>{% endif %}
+  </summary>
+  {% if a.changes %}
+  <div class="d">
+    {% for label, value in a.changes %}<p><i>{{ "%02d"|format(loop.index) }}</i><span>{{ label }} <b>{{ value }}</b></span></p>{% endfor %}
+  </div>
+  {% endif %}
+</details>
+{% else %}
+<p class="empty">Nothing has been recorded yet.</p>
+{% endfor %}
+{% endmacro %}
+
+{% macro post(action, label, cls="btn sm") -%}
+<form method="post" action="{{ action }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="{{ cls }}">{{ label }}</button></form>
+{%- endmacro %}
+
+{% macro confirm(action, label, question) -%}
+<details class="ask"><summary class="btn sm no">{{ label }}</summary><div><span>{{ question }}</span>{{ post(action, "Yes, " ~ label|lower, "btn sm no") }}</div></details>
+{%- endmacro %}
+
+{% macro embed(e, who=None) %}
+<div class="emb" style="--c:{{ e.colour if e.status == 'approved' else 'var(--warn)' }}">
+  <div>
+    <h3>{{ e.role_title }}</h3>
+    <div class="sv">{% if who %}<a href="/u/{{ who.slug }}">{{ who.name }}</a>{% else %}{{ e.server_name }}{% endif %}</div>
+    {% if e.description %}<p>{{ e.description }}</p>{% endif %}
+  </div>
+  {% if who %}{{ tile(who.avatar, who.name, who.colour, "av lg") }}{% else %}{{ tile(e.icon, e.server_name, e.tile, "ico lg") }}{% endif %}
+  <dl><div><dt>Start</dt><dd>{{ e.start_text }}</dd></div><div><dt>End</dt><dd>{{ e.end_text or "Still active" }}</dd></div><div><dt>Rank</dt><dd>{{ e.rank_label }}</dd></div></dl>
+</div>
+{% endmacro %}

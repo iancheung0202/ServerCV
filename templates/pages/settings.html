@@ -1,0 +1,21 @@
+{% extends "settings.html" %}
+{% set page = "profile" %}
+{% block title %}Settings, ServerCV{% endblock %}
+{% block main %}
+<h1>Profile</h1>
+<p class="sub">Your name, avatar and banner come from Discord and update each time you log in.</p>
+{% if saved %}<p class="note" role="status">Saved.</p>{% endif %}
+{% if error %}<p class="err" role="alert">{{ error }}</p>{% endif %}
+<form class="form" method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label class="cap" for="vanity_url">Profile link</label>
+  <div class="pre"><span>{{ site|replace("https://", "") }}/u/</span><input id="vanity_url" name="vanity_url" value="{{ slug }}" maxlength="32" placeholder="{{ me.id }}" autocomplete="off" spellcheck="false"{% if not premium %} disabled{% endif %}></div>
+  <p class="hint">{% if premium %}Letters, numbers and underscores. Leave empty to use your Discord ID.{% else %}Choosing your own link is part of <a href="/premium">Premium</a>. Until then your link uses your Discord ID.{% endif %}</p>
+  <span class="cap">Links on your profile</span>
+  {% for n in range(link_limit) %}
+  <input type="url" name="socials" value="{{ links[n] if n < links|length else '' }}" maxlength="200" placeholder="https://" aria-label="Link {{ n + 1 }}">
+  {% endfor %}
+  <p class="hint">Up to {{ link_limit }} links, each starting with https://.{% if not premium %} Premium raises this to 10.{% endif %}</p>
+  <button class="btn">Save changes</button>
+</form>
+{% endblock %}

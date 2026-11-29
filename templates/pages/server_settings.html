@@ -1,0 +1,44 @@
+{% extends "settings.html" %}
+{% block title %}{{ server.name }} settings, ServerCV{% endblock %}
+{% block close %}/view/{{ server.id }}{% endblock %}
+{% block nav %}
+<div class="who">{{ tile(server.icon, server.name, server.tile) }}<div><b>{{ server.name }}</b><small>{{ role }}</small></div></div>
+<div class="cap">Server settings</div>
+<a class="on" aria-current="page">Overview</a>
+<hr>
+<a href="/view/{{ server.id }}">Requests</a>
+<a href="/s/{{ slug or server.id }}">Public server page</a>
+{% endblock %}
+{% block main %}
+<h1>Overview</h1>
+<p class="sub">How {{ server.name }} hears about new requests, and the address of its staff page.</p>
+{% if saved %}<p class="note" role="status">Saved.</p>{% endif %}
+{% if error %}<p class="err" role="alert">{{ error }}</p>{% endif %}
+<section class="form">
+  <span class="cap">Request notifications</span>
+  {% if not bot_joined %}
+  <p>The ServerCV bot is not in this server, so requests only show up on this site.</p>
+  <p><a class="btn sm" href="{{ invite }}" rel="noopener">Add the bot</a></p>
+  <p class="hint">After adding it, run <code>/setup</code> in the channel that should get the requests.</p>
+  {% elif not channel_id %}
+  <p>The bot is in the server, but no channel is chosen yet. Run <code>/setup</code> in the channel that should get the requests.</p>
+  {% elif channel %}
+  <p>New requests are posted in <b>#{{ channel }}</b>. Run <code>/setup</code> in another channel to move them.</p>
+  {% else %}
+  <p>A channel is set, but the bot can't see it. Check the bot's permissions there, or run <code>/setup</code> in another channel.</p>
+  {% endif %}
+</section>
+<form class="form" method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label class="cap" for="vanity_url">Server page link</label>
+  <div class="pre"><span>{{ site|replace("https://", "") }}/s/</span><input id="vanity_url" name="vanity_url" value="{{ slug }}" maxlength="32" placeholder="{{ server.id }}" autocomplete="off" spellcheck="false"{% if not can_edit %} disabled{% endif %}></div>
+  {% if can_edit %}
+  <p class="hint">Letters, numbers and underscores. Leave empty to use the server ID.</p>
+  <button class="btn">Save changes</button>
+  {% elif role != "Server Owner" %}
+  <p class="hint">Only the server owner can change this.</p>
+  {% else %}
+  <p class="hint">Choosing the link is part of <a href="/premium">Premium</a>.</p>
+  {% endif %}
+</form>
+{% endblock %}

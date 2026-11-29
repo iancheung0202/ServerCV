@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% from "components.html" import tile, audit_list %}
+{% block title %}{{ exp.role_title }} at {{ exp.server_name }}, entry history{% endblock %}
+{% block meta %}<meta name="robots" content="noindex">{% endblock %}
+{% block body_class %}settings{% endblock %}
+{% block content %}
+<div class="set">
+<aside class="nav"><div class="w">
+  <div class="who">{{ tile(owner.avatar, owner.name, owner.colour) }}<div><b>{{ owner.name }}</b><small>{{ owner.username }}</small></div></div>
+  <div class="cap">Staff record</div>
+  <a href="/u/{{ owner.slug }}">Roles</a>
+  <a href="/u/{{ owner.slug }}?tab=audit">Audit Log</a>
+  <a class="on" aria-current="page">Entry history</a>
+  <hr>
+  <div class="cap">Server</div>
+  <a href="/s/{{ server_slug }}">{{ exp.server_name }}</a>
+</div></aside>
+<main>
+  <h1>Entry history</h1>
+  <p class="sub"><b style="color:{{ exp.colour }}">{{ exp.role_title }}</b> at {{ exp.server_name }}, {{ exp.start_text }} to {{ exp.end_text or "now" }}{% if exp.status != "approved" %}, not approved{% endif %}</p>
+  {{ audit_list(audit, show_server=False) }}
+</main>
+<a class="rt" href="/u/{{ owner.slug }}" aria-label="Close"><span aria-hidden="true">✕</span>ESC</a>
+</div>
+{% endblock %}

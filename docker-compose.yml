@@ -1,17 +1,23 @@
 services:
   web:
     build: .
-    command: python main.py
+    env_file: .env
     network_mode: host
     restart: unless-stopped
     volumes:
-      - .:/srv/ServerCV
+      - .:/srv/ServerCV:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os, urllib.request; urllib.request.urlopen(f'http://127.0.0.1:{os.environ[\"PORT\"]}/terms')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
 
   bot:
     build: .
-    command: python bot/bot.py
+    command: python bot.py
+    env_file: .env
     network_mode: host
     restart: unless-stopped
     volumes:
-      - .:/srv/ServerCV
+      - .:/srv/ServerCV:ro
       - ../Fischl/shared:/srv/Fischl/shared:ro

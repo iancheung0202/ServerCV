@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% from "components.html" import tile, pill, tabs, presence, audit_list %}
+{% set top = (current + past)[:3] %}
+{% block title %}{{ person.name }}, ServerCV{% endblock %}
+{% block theme %}{{ (current + past)[0].colour if current or past else "#1e1f22" }}{% endblock %}
+{% block meta %}
+{% set desc %}{% for e in top %}{{ e.role_title }}, {{ e.server_name }}, {{ e.tenure }}{% if not loop.last %} · {% endif %}{% else %}No verified staff roles yet.{% endfor %}{% endset %}
+<meta name="description" content="{{ desc }}">
+<meta property="og:site_name" content="ServerCV">
+<meta property="og:type" content="profile">
+<meta property="og:title" content="{{ person.name }}, {{ (current + past)|length }} verified staff role{{ "" if (current + past)|length == 1 else "s" }}">
+<meta property="og:description" content="{{ desc }}">
+<meta property="og:url" content="{{ site }}{{ base }}">
+<meta property="og:image" content="{{ person.avatar or site ~ '/assets/icon.png' }}">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="{{ site }}{{ base }}">
+{% endblock %}
+{% block content %}
+<div class="wrap">
+<aside>
+  <div class="card">
+    <div class="ban" style="background-color:{{ banner_colour }}{% if banner %};background-image:url('{{ banner }}'){% endif %}"></div>
+    <div class="in">
+      {{ tile(person.avatar, person.name, person.colour, "av xl") }}
+      <h1>{{ person.name }}{% if premium %}<a class="prem" href="/premium">Premium</a>{% endif %}</h1>
+      <div class="un">{{ person.username }}</div>
+      {% if summary %}
+      <div class="sec"><div class="cap">Roles held</div><div class="pills">{% for p in summary.pills %}{{ pill(p.label, p.colour, p.count) }}{% endfor %}</div></div>
+      <div class="sec">
+        <div class="cap">Staff since</div><div>{{ summary.since }}, {{ summary.span }}</div>
+        <div class="cap gap">Vouched by</div><div>{{ summary.approvers }} approver{{ "" if summary.approvers == 1 else "s" }} across {{ summary.servers }} server{{ "" if summary.servers == 1 else "s" }}</div>
+      </div>
+      {% endif %}
+      {% if links %}
+      <div class="sec"><div class="cap">Connections</div>
+        {% for l in links %}<a class="con" href="{{ l.url }}" rel="noopener noreferrer nofollow" target="_blank">{{ l.label }}<span aria-hidden="true">↗</span></a>{% endfor %}
+      </div>
+      {% endif %}
+      <button class="btn ok wide" type="button" data-copy="{{ site }}{{ base }}">Copy profile link</button>
+    </div>
+  </div>
+</aside>
+<main>
+  {{ tabs(base, [("roles", "Staff Roles", (current + past)|length), ("audit", "Audit Log", none)], tab) }}
+  {% if tab == "audit" %}
+    <div class="stats">
+      <div><b>{{ summary.active if summary else 0 }}</b><span>active roles</span></div>
+      <div><b>{{ summary.servers if summary else 0 }}</b><span>servers</span></div>
+      <div><b>{{ summary.span if summary else "0m" }}</b><span>on staff</span></div>
+      <div><b>{{ summary.approvers if summary else 0 }}</b><span>approvers</span></div>
+    </div>
+    {{ audit_list(audit) }}
+  {% elif not timeline %}
+    <p class="empty">{{ person.name }} has no verified staff roles yet.</p>
+  {% else %}
+    <div class="gantt" style="--n:{{ timeline.years|length }}">
+      <div class="ax">{% for y in timeline.years %}<span>{% if loop.index0 % timeline.step == 0 %}{{ y }}{% endif %}</span>{% endfor %}</div>
+      {% for r in timeline.rows %}
+      <div class="row"><div class="l">{{ tile(r.exp.icon, r.exp.server_name, r.exp.tile, "ico") }}<span>{{ r.exp.server_name }}</span></div>
+        <div class="tr"><div class="bar{% if r.exp.active %} live{% endif %}" style="--c:{{ r.exp.colour }};--l:{{ r.left }}%;--w:{{ r.width }}%" title="{{ r.exp.role_title }}, {{ r.exp.start_text }} to {{ r.exp.end_text or 'now' }}"></div></div></div>
+      {% endfor %}
+      <div class="now">{{ current|length }} active now</div>
+    </div>
+    {% if current %}
+    <h2 class="h2 cap"><span>Staffing now, {{ current|length }}</span><span>Sorted by rank</span></h2>
+    <div class="grid">{% for e in current %}{{ presence(e) }}{% endfor %}</div>
+    {% endif %}
+    {% if past %}
+    <h2 class="h2 cap"><span>Previously, {{ past|length }}</span></h2>
+    <div class="grid">{% for e in past %}{{ presence(e) }}{% endfor %}</div>
+    {% endif %}
+  {% endif %}
+</main>
+</div>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block body_class %}settings{% endblock %}
+{% block content %}
+<div class="set">
+<aside class="nav"><div class="w">
+  <div class="cap">Legal</div>
+  <a href="/terms"{% if page == "terms" %} class="on" aria-current="page"{% endif %}>Terms of Service</a>
+  <a href="/privacy"{% if page == "privacy" %} class="on" aria-current="page"{% endif %}>Privacy Policy</a>
+</div></aside>
+<main class="prose">{% block main %}{% endblock %}</main>
+<a class="rt" href="/" aria-label="Close"><span aria-hidden="true">✕</span>ESC</a>
+</div>
+{% endblock %}

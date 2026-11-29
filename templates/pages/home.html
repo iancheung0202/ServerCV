@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% from "components.html" import tile, pill, presence %}
+{% block title %}ServerCV, staff history for Discord{% endblock %}
+{% block meta %}
+<meta name="description" content="List the Discord servers you have staffed. Each server's owner or admin confirms it, and you get one link for staff applications.">
+<meta property="og:site_name" content="ServerCV">
+<meta property="og:title" content="ServerCV, staff history for Discord">
+<meta property="og:description" content="Staff roles on Discord, confirmed by the servers themselves.">
+<meta property="og:image" content="{{ site }}/assets/icon.png">
+<link rel="canonical" href="{{ site }}/">
+{% endblock %}
+{% block content %}
+<main class="home">
+<section class="lead">
+  <div>
+    <h1>Your Discord staff history, confirmed by the servers you worked for.</h1>
+    <p>Add the servers you moderate or run. An owner or admin of each one confirms your role. You get one link to paste into staff applications.</p>
+    <a class="btn" href="{{ '/dashboard' if viewer_id else '/login' }}">{{ "Open your dashboard" if viewer_id else "Log in with Discord" }}</a>
+    <small>Free. ServerCV sees your Discord name, avatar and server list, and nothing you post.</small>
+  </div>
+  <div class="dm" inert>
+    {{ tile(person.avatar, person.name, person.colour) }}
+    <div>
+      <div class="by"><b>{{ person.name }}</b><time data-ts="{{ now }}">{{ now|utc }}</time></div>
+      <p>Applying for the moderator opening. My staff history is here: <span class="lk">servercv.com/u/{{ person.username }}</span></p>
+      <div class="emb" style="--c:{{ current[0].colour }}">
+        <div>
+          <div class="sv">ServerCV</div>
+          <h3>{{ person.name }}, {{ (current + past)|length }} verified staff roles</h3>
+          <p>{% for e in current %}{{ e.role_title }} at {{ e.server_name }}, {{ e.tenure }}{{ ". " if loop.last else "; " }}{% endfor %}</p>
+        </div>
+        {{ tile(person.avatar, person.name, person.colour, "av lg") }}
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="ex" aria-labelledby="ex-record">
+  <h2 class="cap" id="ex-record">What your link shows <span>Example, not a real person</span></h2>
+  <div class="frame" inert>
+    <div class="url"><i></i><i></i><i></i><span>servercv.com/u/{{ person.username }}</span></div>
+    <div class="wrap">
+      <aside><div class="card">
+        <div class="ban" style="background-color:{{ person.banner }}"></div>
+        <div class="in">
+          {{ tile(person.avatar, person.name, person.colour, "av xl") }}
+          <h3 class="nm">{{ person.name }}</h3>
+          <div class="un">{{ person.username }}</div>
+          <div class="sec"><div class="cap">Roles held</div><div class="pills">{% for p in summary.pills %}{{ pill(p.label, p.colour, p.count) }}{% endfor %}</div></div>
+          <div class="sec">
+            <div class="cap">Staff since</div><div>{{ summary.since }}, {{ summary.span }}</div>
+            <div class="cap gap">Vouched by</div><div>{{ summary.approvers }} approvers across {{ summary.servers }} servers</div>
+          </div>
+        </div>
+      </div></aside>
+      <div>
+        <div class="gantt" style="--n:{{ timeline.years|length }}">
+          <div class="ax">{% for y in timeline.years %}<span>{{ y }}</span>{% endfor %}</div>
+          {% for r in timeline.rows %}
+          <div class="row"><div class="l">{{ tile(r.exp.icon, r.exp.server_name, r.exp.tile, "ico") }}<span>{{ r.exp.role_title }}</span></div>
+            <div class="tr"><div class="bar{% if r.exp.active %} live{% endif %}" style="--c:{{ r.exp.colour }};--l:{{ r.left }}%;--w:{{ r.width }}%"></div></div></div>
+          {% endfor %}
+          <div class="now">{{ current|length }} active now</div>
+        </div>
+        <div class="grid">{% for e in current + past %}{{ presence(e, show_history=False) }}{% endfor %}</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="ex two-col" aria-labelledby="ex-request">
+  <div>
+    <h2 class="cap" id="ex-request">What the server sees</h2>
+    <p>Your request arrives in a channel the server picks. An owner or admin answers it there, without opening this site.</p>
+    <p>Owners can confirm anyone. Admins can confirm moderators.</p>
+  </div>
+  <div class="dm" inert>
+    {{ tile("/assets/icon.png", "ServerCV", "#5865f2") }}
+    <div>
+      <div class="by"><b>ServerCV</b><i>APP</i><time data-ts="{{ now }}">{{ now|utc }}</time></div>
+      <div class="emb" style="--c:var(--warn)">
+        <div>
+          <div class="sv">{{ request.server_name }}</div>
+          <h3>{{ person.name }} asks to be listed as {{ request.role_title }}</h3>
+          <p>{{ request.description }}</p>
+        </div>
+        {{ tile(person.avatar, person.name, person.colour, "av lg") }}
+        <dl><div><dt>Start</dt><dd>{{ request.start_text }}</dd></div><div><dt>End</dt><dd>Still active</dd></div><div><dt>Rank</dt><dd>{{ request.rank_label }}</dd></div></dl>
+      </div>
+      <div class="bt"><span class="btn sm ok">Approve</span><span class="btn sm no">Reject</span><span class="btn sm gh">Edit first</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="faq two-col" aria-labelledby="faq">
+  <h2 class="cap" id="faq">Questions people ask</h2>
+  <div>
+  <details><summary>Is it free?</summary><p>Yes, for up to 5 roles. <a href="/premium">Premium</a> is a one-time payment that removes the limit and lets you choose your own link.</p></details>
+  <details><summary>Which servers can I add?</summary><p>Any server where you are the owner, an administrator or a moderator right now. Discord tells ServerCV your permissions when you log in.</p></details>
+  <details><summary>Who can confirm my role?</summary><p>The server's owner can confirm anyone, including themselves. Administrators can confirm moderators, but not other administrators or the owner.</p></details>
+  <details><summary>Can I change a role after it is confirmed?</summary><p>You can set its end date or delete it. The title and start date can only be changed by the server's owner or an admin, so a confirmed role stays what the server agreed to. Every change is listed in the role's history.</p></details>
+  <details><summary>Who can see my record?</summary><p>Anyone with the link. Only confirmed roles are shown, and deleting a role removes it from the page.</p></details>
+  </div>
+</section>
+
+<footer class="foot">
+  <a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/partners">Partners</a><a href="https://github.com/iancheung0202/ServerCV" rel="noopener">GitHub</a>
+  <span>Made by <a href="https://iancheung.dev" rel="noopener">Ian Cheung</a></span>
+</footer>
+</main>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% from "components.html" import tile %}
+{% block body_class %}client{% endblock %}
+{% block content %}
+<div class="cl">
+<nav class="rail" aria-label="Your servers">
+  <a class="s{% if not server %} on{% endif %}" href="/dashboard" title="Your record">{{ tile(me.avatar, me.name, me.colour, "ico") }}</a>
+  <hr>
+  {% for s in servers %}
+  <a class="s{% if server and server.id == s.id %} on{% endif %}" href="/view/{{ s.id }}" title="{{ s.name }}">{{ tile(s.icon, s.name, s.tile, "ico") }}{% if s.pending %}<b aria-label="{{ s.pending }} waiting">{{ s.pending }}</b>{% endif %}</a>
+  {% endfor %}
+</nav>
+<aside class="side">
+  <header>{% block side_title %}{% endblock %}</header>
+  <nav>{% block side %}{% endblock %}</nav>
+  <div class="me">{{ tile(me.avatar, me.name, me.colour) }}<div><b>{{ me.name }}</b><small>{% block me_note %}{{ me.username }}{% endblock %}</small></div><a href="/settings" aria-label="Settings">⚙</a></div>
+</aside>
+<main class="pane">
+  <header><span class="h">#</span>{% block pane_title %}{% endblock %}</header>
+  <div class="feed">{% block pane %}{% endblock %}</div>
+  {% block bar %}{% endblock %}
+</main>
+</div>
+{% endblock %}

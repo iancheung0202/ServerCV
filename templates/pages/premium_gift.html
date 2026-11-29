@@ -1,0 +1,17 @@
+{% extends "settings.html" %}
+{% set page = "premium" %}
+{% block title %}Premium for {{ server.name }} staff, ServerCV{% endblock %}
+{% block main %}
+<h1>Premium for {{ server.name }} staff</h1>
+{% if premium %}
+<p class="sub">Your account has Premium. It does not expire.</p>
+<p><a class="btn" href="/settings">Choose your profile link</a></p>
+{% else %}
+<p class="sub">{{ server.name }} is a ServerCV partner, so its staff get Premium free.</p>
+<form method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <button class="btn ok">Add Premium to my account</button>
+</form>
+<p class="hint"><a href="/premium">What Premium includes</a></p>
+{% endif %}
+{% endblock %}

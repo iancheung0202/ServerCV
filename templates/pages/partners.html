@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% from "components.html" import tile %}
+{% block title %}Partner servers, ServerCV{% endblock %}
+{% block meta %}<meta name="description" content="Discord servers that ask staff applicants for a ServerCV link.">{% endblock %}
+{% block content %}
+<main class="disc">
+  <h1>Partner servers</h1>
+  <p class="sub">These servers ask for a ServerCV link when you apply for staff, and answer endorsement requests from their own team.</p>
+  <div class="cards">
+    {% for p in partners %}
+    <article class="pc">
+      {{ tile(p.icon, p.name, p.tile, "ico") }}
+      <h2>{{ p.name }}</h2>
+      <p>{{ p.about }}</p>
+      <small>{% if p.members %}{{ "{:,}".format(p.members) }} members, {% endif %}{{ p.staff }} staff on record</small>
+      <div class="bt"><a class="btn sm" href="/s/{{ p.slug }}">Staff page</a><a class="btn sm gh" href="{{ p.invite }}" rel="noopener">Join server</a></div>
+    </article>
+    {% endfor %}
+  </div>
+  <p class="sub">Run a server and want it listed? Add the ServerCV question to your staff application, then email <a href="mailto:ian@iancheung.dev">ian@iancheung.dev</a>.</p>
+</main>
+{% endblock %}

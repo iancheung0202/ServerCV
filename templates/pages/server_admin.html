@@ -1,0 +1,47 @@
+{% extends "client.html" %}
+{% from "components.html" import embed, post, confirm with context %}
+{% block title %}{{ server.name }}, ServerCV{% endblock %}
+{% block side_title %}{{ server.name }}{% endblock %}
+{% block me_note %}{{ server.role|replace("Server ", "") }} here{% endblock %}
+{% block side %}
+{% if reviewer %}
+<div class="cap">Admin</div>
+<a class="ch{% if tab == 'requests' %} on{% endif %}" href="/view/{{ server.id }}"><span class="h">#</span>requests{% if pending %}<em>{{ pending|length }}</em>{% endif %}</a>
+<a class="ch{% if tab == 'staff' %} on{% endif %}" href="/view/{{ server.id }}?tab=staff"><span class="h">#</span>staff-registry</a>
+<a class="ch" href="/s/{{ slug }}?tab=audit"><span class="h">#</span>audit-log</a>
+<a class="ch" href="/settings/{{ server.id }}"><span class="h">⚙</span>Server settings</a>
+{% endif %}
+<div class="cap">Links</div>
+<a class="ch" href="/s/{{ slug }}"><span class="h">↗</span>Public server page</a>
+{% endblock %}
+{% block pane_title %}{{ "staff-registry" if tab == "staff" else "requests" }}<span>{{ "Everyone with an approved role in this server" if tab == "staff" else "Members asking you to confirm a staff role in this server" }}</span>{% endblock %}
+{% block pane %}
+{% if not reviewer %}
+  <p class="empty">Owners and administrators answer requests here. You can ask for your own endorsement below.</p>
+{% elif tab == "staff" %}
+  {% for e in approved %}
+  <div class="msg">
+    {{ embed(e, e.user) }}
+    <div class="bt">
+      {% if e.can_review %}<a class="btn sm gh" href="/edit_accepted/{{ e.id }}">Edit</a>{% endif %}
+      <a class="btn sm gh" href="/experience/{{ e.id }}">History</a>
+      {% if e.can_delete %}{{ confirm("/delete/" ~ e.id, "Delete", "Remove this role from the record?") }}{% endif %}
+    </div>
+  </div>
+  {% else %}<p class="empty">No approved roles in this server yet.</p>
+  {% endfor %}
+{% else %}
+  {% for e in pending %}
+  <div class="msg">
+    {{ embed(e, e.user) }}
+    <div class="bt">
+      {% if e.can_review %}{{ post("/approve/" ~ e.id, "Approve", "btn sm ok") }}<a class="btn sm gh" href="/edit_pending/{{ e.id }}">Edit first</a>{{ confirm("/reject/" ~ e.id, "Reject", "Reject and delete this request?") }}
+      {% else %}<span class="hint">Only the server owner can answer this one.</span>{% endif %}
+      <time data-ts="{{ e.requested_at }}"></time>
+    </div>
+  </div>
+  {% else %}<p class="empty">No requests waiting.</p>
+  {% endfor %}
+{% endif %}
+{% endblock %}
+{% block bar %}<div class="box"><span>Staff here yourself?</span><a class="btn sm" href="/request/{{ server.id }}">Request an endorsement</a></div>{% endblock %}

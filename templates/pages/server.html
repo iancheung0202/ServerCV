@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% from "components.html" import tile, pill, tabs, member, audit_list %}
+{% set n = current|length %}
+{% block title %}{{ server.name }}, ServerCV{% endblock %}
+{% block meta %}
+{% set desc %}{{ n }} verified staff{% if server.members %}, {{ "{:,}".format(server.members) }} members{% endif %}{% endset %}
+<meta name="description" content="{{ desc }}">
+<meta property="og:site_name" content="ServerCV">
+<meta property="og:title" content="{{ server.name }}">
+<meta property="og:description" content="{{ desc }}">
+<meta property="og:url" content="{{ site }}{{ base }}">
+<meta property="og:image" content="{{ server.icon or site ~ '/assets/icon.png' }}">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="{{ site }}{{ base }}">
+{% endblock %}
+{% block content %}
+<div class="wrap">
+<aside>
+  <div class="card">
+    <div class="ban" style="background-color:{{ tile }}{% if server.banner %};background-image:url('{{ server.banner }}'){% endif %}"></div>
+    <div class="in">
+      {{ tile(server.icon, server.name, tile, "ico xl") }}
+      <h1 class="sm">{{ server.name }}</h1>
+      {% if server.about %}<div class="sec"><div class="cap">About</div><div>{{ server.about }}</div></div>{% endif %}
+      <div class="sec">
+        <div class="counts"><span><i class="on"></i>{{ n }} verified staff</span>{% if server.members %}<span><i></i>{{ "{:,}".format(server.members) }} members</span>{% endif %}</div>
+        <div class="cap gap">Created</div><div>{{ created }}</div>
+      </div>
+      {% if summary %}<div class="sec"><div class="cap">Roles on record</div><div class="pills">{% for p in summary.pills %}{{ pill(p.label, p.colour, p.count) }}{% endfor %}</div></div>{% endif %}
+      <a class="btn wide" href="/request/{{ server_id }}">Request an endorsement here</a>
+    </div>
+  </div>
+</aside>
+<main>
+  {{ tabs(base, [("staff", "Staff", n), ("former", "Former Staff", former|length), ("audit", "Audit Log", none)], tab) }}
+  {% if tab == "audit" %}
+    {{ audit_list(audit, show_server=False) }}
+  {% elif tab == "former" %}
+    {% if former %}<div class="grp cap">Former staff, {{ former|length }}</div>{% for e in former %}{{ member(e) }}{% endfor %}
+    {% else %}<p class="empty">No former staff on record.</p>{% endif %}
+  {% else %}
+    {% for g in groups %}
+    <div class="grp cap">{{ g.label }}, {{ g.rows|length }}</div>
+    {% for e in g.rows %}{{ member(e) }}{% endfor %}
+    {% else %}<p class="empty">No verified staff yet.</p>
+    {% endfor %}
+  {% endif %}
+</main>
+</div>
+{% endblock %}

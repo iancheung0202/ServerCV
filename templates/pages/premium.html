@@ -1,0 +1,31 @@
+{% extends "settings.html" %}
+{% set page = "premium" %}
+{% block title %}Premium, ServerCV{% endblock %}
+{% block main %}
+<h1>Premium</h1>
+{% if premium %}
+<p class="sub">Your account has Premium. It does not expire.</p>
+{% else %}
+<p class="sub">${{ price }} once. No subscription, and it does not expire.</p>
+{% endif %}
+<table class="perks">
+  <thead><tr><th></th><th>Free</th><th>Premium</th></tr></thead>
+  <tbody>
+    <tr><th>Roles on your record</th><td>{{ limits.EXPERIENCE_LIMIT_FREE }}</td><td>No limit</td></tr>
+    <tr><th>Description per role</th><td>{{ limits.DESCRIPTION_LIMIT_FREE }} characters</td><td>{{ "{:,}".format(limits.DESCRIPTION_LIMIT_PREMIUM) }} characters</td></tr>
+    <tr><th>Links on your profile</th><td>{{ limits.SOCIAL_LIMIT_FREE }}</td><td>{{ limits.SOCIAL_LIMIT_PREMIUM }}</td></tr>
+    <tr><th>Your own profile link</th><td>Discord ID</td><td>A name you choose</td></tr>
+    <tr><th>Pin roles to the top</th><td>No</td><td>Yes</td></tr>
+    <tr><th>Link for a server you own</th><td>Server ID</td><td>A name you choose</td></tr>
+  </tbody>
+</table>
+{% if not premium %}
+<div class="pay" id="pay" data-price="{{ price }}" data-currency="{{ currency }}" data-user="{{ me.id }}" data-csrf="{{ csrf_token() }}">
+  <p class="err" id="pay-error" role="alert" hidden></p>
+  <div id="paypal-buttons"></div>
+  <p class="hint">Paid through PayPal. ServerCV never sees your card.</p>
+</div>
+<script src="https://www.paypal.com/sdk/js?client-id={{ paypal_client_id|urlencode }}&intent=capture&enable-funding=venmo&currency={{ currency }}" defer></script>
+<script src="/js/premium.js?v={{ asset_v }}" defer></script>
+{% endif %}
+{% endblock %}
