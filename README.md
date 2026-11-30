@@ -1,6 +1,6 @@
 # ServerCV | Professional Discord Resumes
 
-Build a verified portfolio of your server contributions. Perfect for staff applications and sharing your achievements in the Discord community. 
+Build a verified portfolio of your server contributions. Perfect for staff applications and sharing your achievements in the Discord community.
 
 Check out the website at https://servercv.com.
 
@@ -12,7 +12,7 @@ But I already knew from experience that asking an LLM to generate a complex proj
 
 From there, most of the code was created through agents using Gemini Pro 3 (and occasionally Grok Code Fast 1). Instead of writing myself, I guided the agents through iterative prompting, architecture adjustments, and plenty of debugging AI-generated code. It took around 50 prompts and 8 full hours to get from the skeleton code to the full initial commit (it definitely would have taken more than 8 days without AI).
 
-Agentic development is exciting, but still far from magic. The agents handled boilerplate and repetitive tasks really well, but debugging was chaotic. Sometimes they nailed entire features in one go; other times they confidently broke things that previously worked. I still had to understand the code deeply and manually steer the agents when they drifted off course. But despite the rough edges, building ServerCV this way was genuinely fun. Watching an agent reason, plan, and attempt to build features that just previously existed in my brain felt surreal. 
+Agentic development is exciting, but still far from magic. The agents handled boilerplate and repetitive tasks really well, but debugging was chaotic. Sometimes they nailed entire features in one go; other times they confidently broke things that previously worked. I still had to understand the code deeply and manually steer the agents when they drifted off course. But despite the rough edges, building ServerCV this way was genuinely fun. Watching an agent reason, plan, and attempt to build features that just previously existed in my brain felt surreal.
 
 ## Rebuild
 
@@ -40,6 +40,12 @@ A year ago I wrote that agentic development was "exciting, but still far from ma
 ## Development
 
 Copy `.env.example` to `.env`, fill it in, and run `docker compose up -d`. Tests run with `pytest`.
+
+## Deployment
+
+Every push to `main` is deployed by the `deploy` job in `.github/workflows`. It connects to the server over SSH, pulls `main` and runs `scripts/deploy.sh`, which rebuilds and restarts the containers, checks they stay up and goes back to the last good commit if they do not.
+
+The job needs three repository secrets: `VPS_SSH_KEY` (private key that is only allowed to deploy), `VPS_HOST` (`user@host`) and `VPS_KNOWN_HOSTS` (the server's host key line). To deploy by hand, run `scripts/deploy.sh` on the server.
 
 ## License
 
