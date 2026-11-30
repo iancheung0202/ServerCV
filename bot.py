@@ -3,7 +3,6 @@ import logging
 import os
 import signal
 import sys
-import time
 
 import discord
 from discord import app_commands
@@ -20,7 +19,6 @@ SITE = os.environ["REDIRECT_URI"].split("/dashboard")[0].rstrip("/")
 REPO_DIR = os.path.dirname(os.path.abspath(__file__))
 # Cogs shared with the Fischl bot, mounted next to this repo.
 SHARED_COGS = os.path.join(os.path.dirname(REPO_DIR), "Fischl", "shared", "Utility")
-STATUS_CHANNEL_ID = 1036314355169513482
 PENDING, APPROVED, REJECTED = 0xF0B232, 0x23A55A, 0xF23F43
 
 
@@ -213,7 +211,7 @@ class ServerCV(commands.Bot):
     def __init__(self):
         super().__init__(
             command_prefix="cv!",
-            intents=discord.Intents.none(),
+            intents=discord.Intents(guilds=True),
             help_command=None,
             member_cache_flags=discord.MemberCacheFlags.none(),
             chunk_guilds_at_startup=False,
@@ -235,17 +233,6 @@ class ServerCV(commands.Bot):
 
     async def on_ready(self):
         logging.info("%s is online in %s servers", self.user, len(self.guilds))
-        now = int(time.time())
-        try:
-            await self.get_partial_messageable(STATUS_CHANNEL_ID).send(
-                embed=discord.Embed(
-                    title="Bot Online",
-                    description=f"<t:{now}:D> <t:{now}:t>\ndiscord.py {discord.__version__}",
-                    colour=APPROVED,
-                )
-            )
-        except discord.HTTPException:
-            logging.warning("Could not post to the status channel")
 
 
 if __name__ == "__main__":
